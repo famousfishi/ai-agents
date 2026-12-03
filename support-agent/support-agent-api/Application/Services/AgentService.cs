@@ -5,7 +5,7 @@ using support_agent_api.Application.Tools;
 
 namespace support_agent_api.Application.Services
 {
-    public class AgentService
+    public class AgentService : IAgentService
     {
         private readonly IAIProvider _aIProvider;
         private readonly OrderTools _orderTools;
