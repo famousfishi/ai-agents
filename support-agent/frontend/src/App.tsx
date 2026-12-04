@@ -38,7 +38,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="mx-auto flex h-screen max-w-2xl flex-col p-4">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Customer/store support</h1>
+        <h1 className="mb-4 text-2xl font-bold text-gray-800">Customer service support</h1>
 
         <div className="flex-1 space-y-3 overflow-y-auto">
           {messages.map((m, i) => (
