@@ -15,6 +15,14 @@ namespace support_agent_api
         {
             services.AddControllers();
             services.AddServices(Configuration);
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("Frontend", policy =>
+                    policy.SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod());
+            });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
@@ -25,6 +33,8 @@ namespace support_agent_api
             }
 
             app.UseRouting();
+
+            app.UseCors("Frontend");
 
             app.UseEndpoints(endpoints =>
             {

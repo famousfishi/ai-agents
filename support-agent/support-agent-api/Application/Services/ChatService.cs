@@ -19,7 +19,7 @@ namespace support_agent_api.Application.Services
         {
             AgentSession session = await GetOrCreateSessionAsync(request.SessionId);
 
-            await foreach (AgentResponseUpdate responseUpdate in _agent.RunStreamingAsync(request.Message))
+            await foreach (AgentResponseUpdate responseUpdate in _agent.RunStreamingAsync(request.Message, session))
             {
                 if (string.IsNullOrEmpty(responseUpdate.Text))
                 {

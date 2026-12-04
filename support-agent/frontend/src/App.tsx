@@ -1,122 +1,86 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+type Message = { from: 'you' | 'agent'; text: string }
+
+const sessionId = crypto.randomUUID()
+
+export default function App() {
+  const [messages, setMessages] = useState<Message[]>([])
+  const [input, setInput] = useState('')
+  const [reply, setReply] = useState('')
+
+  async function send() {
+    const message = input
+    setInput('')
+    setMessages(m => [...m, { from: 'you', text: message }])
+
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, message }),
+    })
+
+    const reader = response.body!.getReader()
+    const decoder = new TextDecoder()
+    let text = ''
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      text += decoder.decode(value, { stream: true })
+      setReply(text)
+    }
+
+    setMessages(m => [...m, { from: 'agent', text }])
+    setReply('')
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-gray-100">
+      <div className="mx-auto flex h-screen max-w-2xl flex-col p-4">
+        <h1 className="mb-4 text-2xl font-bold text-gray-800">Store support</h1>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="flex-1 space-y-3 overflow-y-auto">
+          {messages.map((m, i) => (
+            <Bubble key={i} message={m} />
+          ))}
+          {reply && <Bubble message={{ from: 'agent', text: reply }} />}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <div className="mt-4 flex gap-2">
+          <input
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            placeholder="Type your message..."
+            className="flex-1 rounded-full border border-gray-300 bg-white px-4 py-2 outline-none focus:border-blue-500"
+          />
+          <button
+            onClick={send}
+            className="rounded-full bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700"
+          >
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
-export default App
+function Bubble({ message }: { message: Message }) {
+  const isYou = message.from === 'you'
+
+  return (
+    <div className={isYou ? 'flex justify-end' : 'flex justify-start'}>
+      <div
+        className={
+          isYou
+            ? 'max-w-[75%] rounded-2xl rounded-br-sm bg-blue-600 px-4 py-2 text-white'
+            : 'max-w-[75%] rounded-2xl rounded-bl-sm bg-white px-4 py-2 text-gray-800 shadow-sm'
+        }
+      >
+        <p className="mb-1 text-xs font-semibold opacity-70">{isYou ? 'You' : 'Support agent'}</p>
+        <p className="whitespace-pre-wrap">{message.text}</p>
+      </div>
+    </div>
+  )
+}
