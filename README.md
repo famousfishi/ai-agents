@@ -1,1 +1,1 @@
-Learning and building cool amazing ai agents with Microsoft Agent Framework
+Learning and building cool amazing AI agents with Microsoft Agent Framework
