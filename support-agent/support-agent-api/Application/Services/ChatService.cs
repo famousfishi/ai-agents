@@ -17,6 +17,11 @@ namespace support_agent_api.Application.Services
 
         public async Task StreamReplyAsync(ChatRequest request, Stream output)
         {
+            if(string.IsNullOrWhiteSpace(request.Message))
+            {
+                request.Message = "Hello";
+            }
+
             AgentSession session = await GetOrCreateSessionAsync(request.SessionId);
 
             await foreach (AgentResponseUpdate responseUpdate in _agent.RunStreamingAsync(request.Message, session))
@@ -26,7 +31,7 @@ namespace support_agent_api.Application.Services
                     continue;
                 }
 
-                var responseBytes = System.Text.Encoding.UTF8.GetBytes(responseUpdate.Text);
+                byte[] responseBytes = System.Text.Encoding.UTF8.GetBytes(responseUpdate.Text);
                 await output.WriteAsync(responseBytes);
                 await output.FlushAsync();
             }
